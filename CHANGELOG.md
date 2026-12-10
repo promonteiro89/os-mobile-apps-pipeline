@@ -4,6 +4,12 @@ All notable changes to this template are documented here. The format follows [Ke
 
 Copies of the template don't receive updates automatically: compare your copy with the tag of the release you want and bring the changes over.
 
+## [Unreleased]
+
+### Changed
+
+- The iOS release job runs on Linux (`ubuntu-24.04`) instead of macOS. The IPA is uploaded with Apple's Transporter for Linux, installed by the workflow and pinned by SHA-256; the rest of the iOS flow already used the App Store Connect API. No macOS runner or Xcode is needed any more.
+
 ## [1.0.0] - 2026-11-24
 
 Initial public release.

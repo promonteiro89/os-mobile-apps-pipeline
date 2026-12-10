@@ -38,7 +38,7 @@ flowchart LR
 |---|---|---|
 | `plan` | Linux, 5 min max | Checks `android_rollout` and `config/app.json`, decides which platforms run and which LifeTime environment to use. No network calls. |
 | `android` | Linux, 45 min max | Downloads the Android binary from LifeTime, checks it is a valid archive with package `com.example.myapp`, uploads it with fastlane to Google Play. |
-| `ios` | macOS, 90 min max | Downloads the IPA from LifeTime, checks bundle ID `com.example.myapp` and that it is signed with an **App Store** profile, uploads with fastlane to App Store Connect (TestFlight), optionally submits for review. |
+| `ios` | Linux, 90 min max | Downloads the IPA from LifeTime, checks bundle ID `com.example.myapp` and that it is signed with an **App Store** profile, uploads with fastlane to App Store Connect (TestFlight), optionally submits for review. |
 | `archive` | Linux, 15 min max | Creates a GitHub Release with the binaries and their SHA-256. Skipped on dry runs or when `archive_release` is off. |
 
 Things worth knowing:

@@ -50,7 +50,7 @@ sequenceDiagram
                 GH->>GP: promote version code from that track to the requested one
             end
         end
-    and ios job (macOS, store-testing or store-production)
+    and ios job (Linux, store-testing or store-production)
         GH->>LT: same status calls, then content/?Type=ipa
         GH->>CDN: GET url
         Note over GH: Info.plist bundle ID == iosBundleId ·<br/>embedded.mobileprovision is app-store, not expired
@@ -81,7 +81,7 @@ sequenceDiagram
 flowchart TB
     D([workflow_dispatch]) --> plan["plan<br/>ubuntu · 5 min<br/>no secrets"]
     plan -->|"android == true"| A["android<br/>ubuntu · 45 min"]
-    plan -->|"ios == true"| I["ios<br/>macos · 90 min"]
+    plan -->|"ios == true"| I["ios<br/>ubuntu · 90 min"]
     A -.->|"track == production<br/>and not dry run"| EP[["store-production"]]
     A -.->|otherwise| ET[["store-testing"]]
     I -.->|"app-store-review<br/>and not dry run"| EP
@@ -227,7 +227,8 @@ The environment variables each lane reads, with their defaults, are the contract
 | **Standard-library Python** | `lifetime.py` | No `pip install` on the runner: no third-party Python code next to the LifeTime token |
 | **Concurrency** | `concurrency: release-to-stores`, `cancel-in-progress: false`; Validate: `validate-<ref>`, `cancel-in-progress: true` | At most one release runs at a time, and a running release is never cancelled by a new dispatch. GitHub keeps only **one pending** run per group: if a third run is dispatched while one runs and one waits, the waiting one is cancelled and replaced. Don't queue several releases and expect them all to run. Validate cancels an older run on the same ref |
 | **Timeouts** | `timeout-minutes` | `plan` 5, `android` 45, `ios` 90, `archive` 15. Check connections: `plan` 5, `lifetime` 10, `android` 15, `ios` 15. Validate 15. A hung upload or LifeTime call can't hold the concurrency slot for GitHub's default 6 hours |
-| **iOS on macOS, checks on Linux** | `runs-on` | The release `ios` job runs on `macos-latest`. The `ios check_access` lane only calls the App Store Connect API and runs on `ubuntu-latest` |
+| **Linux only** | `runs-on` | Every job runs on Ubuntu, the release `ios` job included (`ubuntu-24.04`). Off macOS, fastlane can't use Xcode's `altool`, so the IPA goes through **Apple's Transporter for Linux** (`iTMSTransporter`, x86_64, bundles its own Java), authenticated with the same App Store Connect API key. Everything else on iOS (processing wait, "What to Test", review submission) is the App Store Connect API |
+| **Pinned Transporter** | `ios` job, step **Install Apple Transporter** | Apple serves the installer from a fixed URL that always points at the latest version, so the step checks its SHA-256 (`TRANSPORTER_SHA256`) and fails when Apple ships a new one: review it and update the hash. The installer is a self-extracting archive; it's unpacked with `--noexec` (no root, Apple's interactive install script never runs) and `FASTLANE_ITUNES_TRANSPORTER_PATH` points fastlane at it. Skipped on dry runs, which don't contact App Store Connect |
 | **Workflow artifacts** | `upload-artifact`, 30 days, `if: github.event.repository.private` | The verified binary is passed to `archive` and stays downloadable from the run for 30 days, dry runs included. Skipped in a public repository, where any signed-in GitHub user could download it (`archive` refuses to run there anyway) |
 | **Archive only successful platforms** | `archive` job | `if: always() && !inputs.dry_run && inputs.archive_release && (android or ios succeeded)`. Each binary download step checks its own job result, so a release never archives a binary that didn't reach its store |
 | **Release naming** | `archive` script | Tag `<id>-v<version>-<UTC yyyymmddHHMM>` (version from Android if it succeeded, else from iOS if it succeeded, else `unknown`), title `<id> v<version>`, target `$GITHUB_SHA`, `--latest=false`. The body lists the version / build per platform, the release notes and the `sha256sum` of each file. See [docs/VERSION_ARCHIVING.md](VERSION_ARCHIVING.md) |

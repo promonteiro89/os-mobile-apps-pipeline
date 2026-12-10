@@ -27,7 +27,7 @@ It takes the native build (AAB / IPA) that MABS already produced in an OutSystem
   - a **LifeTime service account** token that can read the app and download its native builds;
   - a **Google Play service account** JSON key with release permissions on the app;
   - an **App Store Connect API key** (Team key, App Manager role).
-- A **private** GitHub repository with Actions. The iOS job runs on a macOS runner: on private repositories, macOS minutes are billed at about 10 times the Linux rate.
+- A **private** GitHub repository with Actions. Every job runs on Linux (`ubuntu`), iOS included: the IPA is uploaded with Apple's Transporter for Linux, so no macOS runner or Xcode is needed.
 
 Details and the full list: [docs/SETUP.md → Store prerequisites](docs/SETUP.md#store-prerequisites).
 

@@ -155,7 +155,9 @@ jobs:
   ios:
     needs: plan
     if: needs.plan.outputs.ios == 'true'
-    runs-on: macos-latest
+    # Linux: fastlane uploads through Apple's Transporter for Linux (installed below), not Xcode's altool.
+    runs-on: ubuntu-24.04
+    # Waiting for App Store processing before a review submission can take a while.
     timeout-minutes: 90
     outputs:
       version: ${{ steps.fetch.outputs.version }}
@@ -191,6 +193,23 @@ jobs:
           ruby-version: "3.3"
       # No shared gem cache in jobs that hold store keys: install from Gemfile.lock, checksums verified.
       - run: bundle install --jobs 4
+
+      # Apple's Transporter for Linux (x86_64, bundles its own Java). The installer is pinned by SHA-256:
+      # when Apple publishes a new version this step fails; review it and update TRANSPORTER_SHA256.
+      # It is extracted without running Apple's interactive install script (no root needed).
+      - name: Install Apple Transporter
+        if: ${{ !inputs.dry_run }}
+        env:
+          TRANSPORTER_URL: https://itunesconnect.apple.com/WebObjects/iTunesConnect.woa/ra/resources/download/public/Transporter__Linux/bin
+          TRANSPORTER_SHA256: 717aa38fc73c156ec5928100ca613d9139407559b21fefce827593031e9a64bc # 4.3.0.4
+        run: |
+          installer="$RUNNER_TEMP/itms-installer.sh"
+          curl -fsSL --retry 3 -o "$installer" "$TRANSPORTER_URL"
+          echo "$TRANSPORTER_SHA256  $installer" | sha256sum -c -
+          sh "$installer" --noexec --target "$RUNNER_TEMP/itms-installer"
+          mv "$RUNNER_TEMP/itms-installer/itms" "$RUNNER_TEMP/itms"
+          "$RUNNER_TEMP/itms/bin/iTMSTransporter" -version
+          echo "FASTLANE_ITUNES_TRANSPORTER_PATH=$RUNNER_TEMP/itms" >> "$GITHUB_ENV"
 
       - name: Upload to App Store Connect
         env:

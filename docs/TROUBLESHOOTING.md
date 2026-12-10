@@ -279,6 +279,14 @@ Step **Upload to App Store Connect** (`fastlane ios upload`). On a dry run this 
 **`[!] RELEASE_FILE environment variable is not set`** / **`[!] Release file not found at <path>`**
 - Same as for [Google Play](#google-play).
 
+**Step Install Apple Transporter: `sha256sum: WARNING: 1 computed checksum did NOT match`**
+- Meaning: Apple published a new version of Transporter for Linux; the workflow only runs the version whose SHA-256 is pinned.
+- Fix: a maintainer downloads the installer from the URL in `TRANSPORTER_URL`, checks it (`sha256sum`, and `sh <installer> --check` verifies its embedded checksums), and updates `TRANSPORTER_SHA256` and its version comment in `release.yml` through a pull request.
+
+**Step Upload to App Store Connect: `Could not find transporter` or an empty transporter path**
+- Meaning: fastlane is running off macOS without `FASTLANE_ITUNES_TRANSPORTER_PATH`.
+- Fix: the **Install Apple Transporter** step must run before the upload (it sets the variable). If you changed the job, keep that step.
+
 **`[!] IOS_TARGET must be 'testflight' or 'app-store-review' (got '<value>')`**
 - Meaning: the lane was given another target. The workflow form only offers these two, so this only happens when the lane is run by hand or the workflow was edited.
 - Fix: use `testflight` or `app-store-review`.

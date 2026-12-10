@@ -32,7 +32,7 @@ Only the latest release (tag) of this template gets fixes. Copies of the templat
 | LifeTime token sent to another host | Token only sent to the LifeTime host, over HTTPS, never on redirects |
 | Secret exfiltration through a workflow step | Secrets only in the `env:` of the step that uses them; read-only `GITHUB_TOKEN` by default |
 | Shell / output injection from inputs or binaries | Inputs passed through `env:`; rollout validated; multi-line outputs refused; versions restricted to a safe character set |
-| Supply chain (actions, gems) | Actions pinned to commit SHAs; gems locked with checksums and installed frozen; jobs holding store keys don't restore the shared gem cache; Dependabot proposes updates after a 7-day cooldown |
+| Supply chain (actions, gems, Apple Transporter) | Actions pinned to commit SHAs; Apple's Transporter installer pinned by SHA-256 and unpacked without running its install script; gems locked with checksums and installed frozen; jobs holding store keys don't restore the shared gem cache; Dependabot proposes updates after a 7-day cooldown |
 | Binaries published by accident | The archive job refuses to run in a public repository, and the verified binaries are only kept as workflow artifacts in a private one |
 | Secrets committed by accident | `.gitignore` blocks key files and binaries; the setup script reads secrets from stdin |
 

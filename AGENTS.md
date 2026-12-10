@@ -74,6 +74,7 @@ This repository publishes one OutSystems mobile app, the one in `config/app.json
 
 - Job environment: `store-production` for Android `production` and iOS `app-store-review` (both only when not a dry run); `store-testing` for everything else, including `alpha` and `beta`.
 - `concurrency: release-to-stores`, no cancel-in-progress. GitHub keeps only one pending run per group.
+- Every job runs on Linux. The `ios` job installs Apple's Transporter for Linux (pinned by SHA-256 in `TRANSPORTER_SHA256`, unpacked with `--noexec`) and sets `FASTLANE_ITUNES_TRANSPORTER_PATH`; fastlane then uploads with `iTMSTransporter -apiKey/-apiIssuer` instead of `altool`. The step is skipped on dry runs. Don't move the job back to macOS or drop the checksum.
 - The `environment` input is free text (default `default` = `environment` in `config/app.json`); any other value must be an exact LifeTime environment name. It reaches the scripts only through `env:`.
 - `plan` validates `android_rollout` with a bash regex and `awk` (no `bc`, which isn't guaranteed on runners).
 - Binaries go to a workflow artifact `<id>-android` / `<id>-ios` (30 days; only in a private repository, since artifacts of a public one are downloadable by any signed-in user), then `archive` creates the release `<id>-v<version>-<YYYYMMDDHHMM>` with `--latest=false`. `archive` is the only job with `contents: write`; it runs in `store-testing` and refuses to run in a public repository.
